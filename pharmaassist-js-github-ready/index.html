@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PharmaAssist</title>
+<meta name="theme-color" content="#f2eadb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='11' width='26' height='10' rx='5' fill='%23fff' stroke='%231a2430' stroke-width='2' transform='rotate(-32 16 16)'/%3E%3Cpath d='M16 11.2V21h-8a5 5 0 0 1-4-8z' fill='%232146c7' transform='rotate(-32 16 16)'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/public-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="brand"><span class="caps" aria-hidden="true"></span>PharmaAssist</div>
+  <nav class="tabs" role="tablist" aria-label="Tools">
+    <button role="tab" id="tab-sub" aria-controls="view-sub" aria-selected="true">Find a replacement</button>
+    <button role="tab" id="tab-sym" aria-controls="view-sym" aria-selected="false" tabindex="-1">Check symptoms</button>
+    <span class="tab-ink" aria-hidden="true"></span>
+  </nav>
+</header>
+
+<div class="shell">
+  <aside class="patient" id="patient" aria-label="Patient details">
+    <button class="patient-head" id="patientToggle" aria-expanded="false" aria-controls="patientBody">
+      <span><strong>Patient</strong> <span class="muted" id="patientSummary">Add age and allergies</span></span>
+      <svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+    </button>
+    <div class="patient-body" id="patientBody">
+      <div class="patient-title"><h2>Patient</h2><button class="link" id="clearProfile" type="button">Clear</button></div>
+      <div class="field" id="ageField">
+        <label for="age">Age in years</label>
+        <input id="age" type="number" inputmode="decimal" min="0" max="120" step="any" placeholder="For example 34" aria-describedby="ageHint">
+        <p class="hint" id="ageHint">Needed for safety checks. Use 0.5 for six months.</p>
+      </div>
+      <div class="switches">
+        <label class="switch"><input type="checkbox" id="pregnant"><i></i>Pregnant</label>
+        <label class="switch"><input type="checkbox" id="breastfeeding"><i></i>Breastfeeding</label>
+      </div>
+      <div class="field" data-tags="allergies">
+        <span class="lab" id="lab-allergies">Allergies</span>
+        <div class="tags"><input type="text" list="dl-allergens" aria-labelledby="lab-allergies" placeholder="Type, then press Enter"></div>
+        <div class="quick" role="group" aria-label="Common allergies"></div>
+      </div>
+      <div class="field" data-tags="conditions">
+        <span class="lab" id="lab-conditions">Health conditions</span>
+        <div class="tags"><input type="text" list="dl-conditions" aria-labelledby="lab-conditions" placeholder="Type, then press Enter"></div>
+        <div class="quick" role="group" aria-label="Common conditions"></div>
+      </div>
+      <div class="field" data-tags="current_medicines">
+        <span class="lab" id="lab-meds">Medicines already taking</span>
+        <div class="tags"><input type="text" list="dl-meds" aria-labelledby="lab-meds" placeholder="Brand or generic name"></div>
+        <p class="hint">Brand or generic names both work.</p>
+      </div>
+      <datalist id="dl-allergens"></datalist><datalist id="dl-conditions"></datalist><datalist id="dl-meds"></datalist>
+    </div>
+  </aside>
+
+  <main id="main">
+    <section class="view" id="view-sub" role="tabpanel" aria-labelledby="tab-sub">
+      <h1>Out of stock? Find what can go in its place.</h1>
+      <p class="lede">Type the medicine the customer asked for. You get the same medicine from other brands first, then similar ones, each checked against the patient on the left.</p>
+      <form class="ask" id="subForm" autocomplete="off">
+        <label class="big" for="medQ">Medicine that is out of stock</label>
+        <div class="searchrow">
+          <div class="combo">
+            <input id="medQ" type="text" role="combobox" aria-expanded="false" aria-controls="medList" aria-autocomplete="list" placeholder="Brand or generic name" spellcheck="false">
+            <ul class="list" id="medList" role="listbox" aria-label="Matching medicines" hidden></ul>
+          </div>
+          <button class="btn" type="submit" id="subGo"><span class="spin" aria-hidden="true"></span><span>Find replacements</span></button>
+        </div>
+        <div class="examples" id="subExamples"><span>Try</span></div>
+      </form>
+      <div class="results" id="subOut" aria-live="polite"></div>
+    </section>
+
+    <section class="view" id="view-sym" role="tabpanel" aria-labelledby="tab-sym" hidden>
+      <h1>Tell us what is going on.</h1>
+      <p class="lede">Write it the way you would say it to a pharmacist: what you feel, for how long, what you already took, or a diagnosis you have been given. Serious warning signs are checked first, and the answer is looked up online.</p>
+      <ol class="thread" id="thread" aria-label="What you have told us so far" hidden></ol>
+      <form class="ask" id="symForm">
+        <label class="big" for="symText" id="symLabel">Describe what is happening</label>
+        <textarea id="symText" rows="4" placeholder="For example: my head has been pounding since yesterday, I feel sick and bright light bothers me"></textarea>
+        <div class="understood" id="understood" aria-live="polite"></div>
+        <div class="examples" id="symExamples"><span>Try</span></div>
+        <div><button class="btn" type="submit" id="symGo"><span class="spin" aria-hidden="true"></span><span id="symGoText">Check symptoms</span></button></div>
+      </form>
+      <div class="results" id="symOut" aria-live="polite"></div>
+    </section>
+  </main>
+</div>
+
+<footer class="foot"><span id="disclaimer">Decision support only. Not a diagnosis. Consult a healthcare professional.</span> <span id="status"></span></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/kb-data.js"></script>
+<script src="js/engine.js"></script>
+<script src="app.js" defer></script>
+</body>
+</html>
